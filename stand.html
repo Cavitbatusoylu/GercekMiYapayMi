@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stand yönetimi · Yapay Zekâ mı, Gerçek mi?</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#111318">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Organizer console for the stand: build the image set, publish it, hand out the QR, watch the day's results */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1114);--surface:light-dark(#f5f6f8,#171a1f);--surface2:light-dark(#eceef2,#20242b);--ink:light-dark(#111318,#eef0f3);--soft:light-dark(#596070,#9aa2b1);--line:light-dark(#e1e4e9,#2a2f37);--desk:light-dark(#1b1e24,#07080a);
+--real:light-dark(#138a48,#34c77b);--realbg:light-dark(#e4f5eb,#11301f);--ai:light-dark(#d93a16,#ff6b47);--aibg:light-dark(#fde8e2,#3a1912);--hi:#ffcc29;--hiink:#251c00;--shadow:light-dark(0 1px 2px rgba(16,19,24,.06),0 1px 2px rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;max-width:1320px;margin:0 auto;padding:10px max(3vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px/1.1 Sora,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.logo img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+nav{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+nav a{padding:7px 14px;border-radius:9px;font-weight:600;font-size:15px;color:var(--soft);text-decoration:none;white-space:nowrap}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+.th{display:flex;padding:3px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-left:auto}
+.th button{display:grid;place-items:center;width:34px;height:32px;border-radius:9px;color:var(--soft)}
+.th button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+main{max-width:1320px;margin:0 auto;padding:24px max(3vw,16px) 48px}
+h1{font:800 clamp(32px,4.2vw,50px)/1.05 Sora,sans-serif;letter-spacing:-.03em;margin:0 0 10px}
+h2{font:700 22px/1.2 Sora,sans-serif;letter-spacing:-.02em;margin:0}
+h3{font:700 16px/1.3 Inter,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+.lead{font-size:17px;color:var(--soft);max-width:66ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:11px;font-weight:600;font-size:15px;background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap;color:inherit;text-decoration:none}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.hi{background:var(--hi);color:var(--hiink);border-color:var(--hi)}
+.btn.big{font-size:17px;min-height:54px;padding:12px 24px;border-radius:13px}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface2);white-space:nowrap}
+.badge.r{background:var(--realbg);color:var(--real)}
+.badge.a{background:var(--aibg);color:var(--ai)}
+.note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--hi) 22%,var(--bg));border:1px solid color-mix(in srgb,var(--hi) 60%,var(--bg));font-size:15px;margin-bottom:16px}
+.seg{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{flex:1;min-height:38px;padding:5px 10px;border-radius:8px;font-weight:600;font-size:14px;color:var(--soft);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+label.l{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:22px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.step{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;margin-bottom:6px}
+.step strong{display:block;font-size:15px}
+.step p{margin:0;font-size:14px;color:var(--soft)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.counts div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.counts b{display:block;font:800 24px/1.1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.counts span{font-size:12.5px;color:var(--soft)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg);margin-bottom:14px}
+.drop.on{border-color:var(--hi)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:560px;overflow:auto;padding:2px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.card.unset{border-color:var(--hi);border-width:2px}
+.card .im{height:100px;background:#000 center/cover no-repeat;position:relative}
+.card .im .x{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
+.card .b{padding:8px;display:grid;gap:6px}
+.lb{display:flex;gap:4px}
+.lb button{flex:1;min-height:32px;border-radius:8px;border:1.5px solid var(--line);font-weight:700;font-size:13px}
+.lb .r[aria-pressed=true]{background:var(--real);border-color:var(--real);color:#fff}
+.lb .a[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.card input{font-size:13px;padding:6px 8px}
+.live{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;padding:20px;border-radius:18px;background:#fff;color:#111318;border:1px solid var(--line)}
+.live svg{display:block;width:100%;height:auto}
+.code{font:800 44px/1 Sora,sans-serif;letter-spacing:.08em}
+.url{font:700 17px Sora,sans-serif;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stats b{display:block;font:800 28px/1.1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--soft)}
+.board{display:grid;gap:6px}
+.board div{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 8px 7px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-weight:600}
+.board span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board b{font-variant-numeric:tabular-nums}
+.x2{width:30px;height:30px;border-radius:8px;color:var(--soft);display:grid;place-items:center}
+.x2:hover{background:var(--aibg);color:var(--ai)}
+.hard{display:grid;gap:6px}
+.hard div{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.hard img{width:56px;height:42px;object-fit:cover;border-radius:7px;background:#000}
+.hard .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.hard .bar i{display:block;height:100%;background:var(--real)}
+.ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,12,15,.85);color:#fff;text-align:center;padding:20px}
+.ov .q{font:800 56px Sora,sans-serif}
+#poster{display:none}
+@media(max-width:960px){.top,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.steps,.counts{grid-template-columns:1fr 1fr}.live{grid-template-columns:minmax(0,1fr);text-align:center}.live svg{max-width:220px;margin:0 auto}.logo span{display:none}}
+@media print{header,main,.ov{display:none!important}body{background:#fff;color:#111318}#poster{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:96vh;font-family:Sora,sans-serif}#poster img{width:140px;height:140px;border-radius:32px}#poster h1{font-size:64px;margin:24px 0 8px;color:#111318}#poster p{font-size:28px;margin:0 0 28px;font-family:Inter,sans-serif}#poster .qr{width:62%}#poster .qr svg{width:100%;height:auto}#poster .u{font-size:30px;font-weight:700;margin-top:24px}#poster .c{font-size:40px;font-weight:800;letter-spacing:.1em}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div class="logo"><img src="/logo.svg" alt=""><span>Yapay Zekâ mı, Gerçek mi?</span></div>
+  <nav><a href="/stand" aria-current="page">Bireysel test · Stand</a><a href="/yarisma">Sınıf yarışması</a></nav>
+  <div class="th" role="group" aria-label="Tema">
+    <button data-th="light" aria-label="Açık tema"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button data-th="dark" aria-label="Koyu tema"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button data-th="system" aria-label="Sistem teması"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+  </div>
+</div></header>
+<main id="main"></main>
+<div id="poster"></div>
+<div id="ov" class="ov" hidden></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const SB_URL='https://wyxertxkesdstfpihfjz.supabase.co',SB_KEY='sb_publishable_BpOUACMf_APvt2qBlo6RBw_ZnMLG2Zm';
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('yzs_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('yzs_'+k,JSON.stringify(v))}catch(e){}}};
+const IC=p=>`<svg class="ic" viewBox="0 0 24 24">${p}</svg>`;
+const I={x:'<path d="M6 6l12 12M18 6 6 18"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',refresh:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'};
+const root=document.documentElement;
+function applyTheme(p){try{localStorage.setItem('yzg_theme',JSON.stringify(p))}catch(e){}p==='system'?root.removeAttribute('data-theme'):root.setAttribute('data-theme',p);$$('.th button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===p))}
+$$('.th button').forEach(b=>b.onclick=()=>applyTheme(b.dataset.th));
+applyTheme((()=>{try{return JSON.parse(localStorage.getItem('yzg_theme'))||'system'}catch(e){return 'system'}})());
+let supa=null;try{supa=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){}
+const rcode=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(n));return [...r].map(x=>A[x%A.length]).join('')};
+const fmt=n=>Number(n||0).toLocaleString('tr-TR');
+function qrSVG(t,cs=6){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:cs,margin:2,scalable:true})}catch(e){return ''}}
+
+/* image bank: the same browser store the class game uses */
+let dbp=null;
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('yzgame',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+async function idb(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('imgs',mode);const r=fn(t.objectStore('imgs'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+let bank=[];
+const SP=[['#7fb3e8','#2d5a8c','#e8eef5','Dağ'],['#ffb36b','#d9480f','#2b1a3d','Gün batımı'],['#a8e6cf','#1b7f5a','#0f3d2e','Orman'],['#9bd1ff','#1864ab','#f8f0d8','Deniz'],['#f6d1e3','#c2255c','#3b0d22','Çiçek'],['#d0bfff','#5f3dc4','#151033','Şehir'],['#ffe8a3','#e0a030','#7a4a12','Çöl'],['#e7f5ff','#74a9cf','#dbe9f5','Kar']];
+function sampleSVG(k){const P=SP[k];let s=k*977+13;const rnd=()=>(s=s*16807%2147483647)/2147483647;let sh='';
+  for(let l=0;l<3;l++){let d=`M0 600 L0 ${380+l*60}`;for(let x=0;x<=800;x+=80)d+=` L${x} ${330+l*70-rnd()*150}`;d+=' L800 600Z';sh+=`<path d="${d}" fill="${P[l===2?2:1]}" opacity="${.45+l*.25}"/>`}
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[2]}" stop-opacity=".35"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><circle cx="620" cy="140" r="60" fill="#fff" opacity=".55"/>${sh}<rect x="20" y="540" width="250" height="40" rx="8" fill="#000" opacity=".55"/><text x="36" y="567" font-family="sans-serif" font-size="20" fill="#fff">Örnek kart: ${P[3]}</text></svg>`)}
+const SAMPLE=SP.map((p,k)=>({id:'s'+k,url:sampleSVG(k),label:k%2?'ai':'real',note:'Örnek ipucu: bu bir deneme kartıdır.',name:'ornek-'+(k+1)}));
+function guess(n){n=n.toLowerCase();if(/^(ai|yz|fake|sahte|yapay)[\s_\-.]/.test(n))return 'ai';if(/^(real|gercek|gerçek|foto)[\s_\-.]/.test(n))return 'real';return null}
+async function loadBank(){try{const all=await idb('readonly',s=>s.getAll());bank=(all||[]).map(r=>({id:r.id,blob:r.blob,url:URL.createObjectURL(r.blob),label:r.label,note:r.note||'',name:r.name,topic:r.topic||'',diff:r.diff||'orta'}))}catch(e){bank=[]}}
+async function addFiles(files){for(const f of [...files].filter(f=>f.type.startsWith('image/'))){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const rec={id,blob:f,label:guess(f.name),note:'',name:f.name,topic:'',diff:'orta'};try{await idb('readwrite',s=>s.put(rec))}catch(e){}bank.push({...rec,url:URL.createObjectURL(f)})}render()}
+async function saveImg(b){try{const rec=await idb('readonly',s=>s.get(b.id));if(rec){Object.assign(rec,{label:b.label,note:b.note});await idb('readwrite',s=>s.put(rec))}}catch(e){}}
+
+/* deck state */
+const D=Object.assign({id:null,secret:null,title:'Yapay Zekâ mı, Gerçek mi?',count:10,published:null,dirty:false},LS.get('deck',{}));
+const saveD=()=>LS.set('deck',{id:D.id,secret:D.secret,title:D.title,count:D.count,published:D.published});
+let board=null,deckItems=null,useSample=false;
+const testURL=()=>location.origin+'/test?deste='+D.id;
+const kioskURL=()=>testURL()+'&kiosk=1';
+const labelled=()=>(useSample?SAMPLE:bank).filter(b=>b.label);
+
+/* publishing */
+async function shrink(b){if(!/image\/(jpeg|png|webp)/.test(b.type)||b.size<450000)return b;
+  try{const bm=await createImageBitmap(b);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||b),'image/jpeg',.85))}catch(e){return b}}
+async function upload(it,cache){if(it.url.startsWith('data:'))return it.url;const sig=it.id+':'+(it.blob?it.blob.size:0);if(cache[sig])return cache[sig];
+  let blob=await shrink(it.blob);const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','image/svg+xml':'svg'}[blob.type]||'jpg';
+  const path=`decks/${D.id}/${it.id}-${rcode(6).toLowerCase()}.${ext}`;const {error}=await supa.storage.from('yzg').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});if(error)throw error;
+  return cache[sig]=supa.storage.from('yzg').getPublicUrl(path).data.publicUrl}
+async function publish(){const list=labelled();if(!supa||list.length<2)return;
+  if(!D.id){D.id=rcode(5);D.secret=rcode(32)}
+  const ov=$('#ov');ov.hidden=false;let k=0;const draw=()=>{ov.innerHTML=`<div><p style="opacity:.75;font-weight:600">Görseller yükleniyor</p><div class="q">${k} / ${list.length}</div></div>`};draw();
+  const cache=LS.get('urls_'+D.id,{});
+  try{const items=[];for(const it of list){items.push({id:it.id,url:await upload(it,cache),label:it.label,note:it.note||''});k++;draw()}
+    LS.set('urls_'+D.id,cache);
+    const {error}=await supa.rpc('yzg_publish_deck',{p_id:D.id,p_secret:D.secret,p_title:D.title,p_count:D.count,p_items:items});if(error)throw error;
+    D.published=new Date().toISOString();D.dirty=false;deckItems=items;saveD();ov.hidden=true;await loadBoard();render()}
+  catch(e){ov.innerHTML=`<div><h2 style="color:#fff">Yayınlanamadı</h2><p>İnternet bağlantısını kontrol edip tekrar deneyin. Her görsel en fazla 10 MB olmalı.</p><button class="btn hi" id="ovc">Tamam</button></div>`;$('#ovc').onclick=()=>ov.hidden=true}}
+async function loadBoard(){if(!D.id||!supa)return;try{const {data}=await supa.rpc('yzg_deck_board',{p_deck:D.id});if(data)board=data}catch(e){}
+  if(!deckItems){try{const {data}=await supa.from('yzg_decks').select('items').eq('id',D.id).maybeSingle();if(data)deckItems=data.items}catch(e){}}}
+
+/* render */
+const seg=(id,val,items)=>`<div class="seg" id="${id}">${items.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(v)===String(val)}">${t}</button>`).join('')}</div>`;
+function render(){const list=useSample?SAMPLE:bank,L=labelled(),r=L.filter(x=>x.label==='real').length,a=L.length-r,unset=list.filter(x=>!x.label).length;
+  const ready=L.length>=2&&r>=1&&a>=1;
+  $('#main').innerHTML=`
+  <div class="top"><div><h1>Stand için bireysel test</h1><p class="lead" style="margin:0">Ziyaretçiler standdaki tablette ya da QR kodu okutup kendi telefonlarında görselleri tek tek tahmin eder, sonunda dedektif rozeti ve sonuç kartı alır. Günün sıralaması ve istatistikler burada.</p></div>
+    <div class="steps"><div class="step"><b>1</b><strong>Görselleri seçin</strong><p>Gerçek ve YZ görsellerini ekleyip işaretleyin.</p></div><div class="step"><b>2</b><strong>Yayınlayın</strong><p>Set internete yüklenir, size bir test kodu verilir.</p></div><div class="step"><b>3</b><strong>Standı kurun</strong><p>Tableti kiosk modunda açın, QR afişini asın.</p></div></div></div>
+  <div class="grid2">
+   <div class="panel">
+    <div class="ph"><h2>Görsel seti</h2><label class="small" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="smp" ${useSample?'checked':''}> Örnek kartlarla dene</label></div>
+    <div class="counts"><div><b>${L.length}</b><span>teste girecek</span></div><div><b style="color:var(--real)">${r}</b><span>gerçek</span></div><div><b style="color:var(--ai)">${a}</b><span>yapay zekâ</span></div><div><b style="color:#b88a00">${unset}</b><span>işaretsiz</span></div></div>
+    ${useSample?'<div class="note">Örnek kartlar yalnızca akışı denemek içindir; etiketleri rastgeledir.</div>':`<div class="drop" id="drop"><div><h3>Görselleri sürükleyip bırakın</h3><p class="small muted" style="margin:0">Adı <b>gercek_</b> ile başlayan dosya “Gerçek”, <b>yz_</b> ya da <b>ai_</b> ile başlayan “YZ” olarak işaretlenir. Sınıf yarışmasındaki görsel bankası ile aynı görsellerdir.</p></div><button class="btn go" id="pick">${IC(I.up)}Dosya seç</button></div>`}
+    <div class="imgs">${list.map(b=>`<div class="card ${b.label?'':'unset'}"><div class="im" style="background-image:url('${esc(b.url)}')">${useSample?'':`<button class="x" data-rm="${b.id}" aria-label="Sil">${IC(I.x)}</button>`}</div><div class="b"><div class="lb"><button class="r" data-id="${b.id}" data-l="real" aria-pressed="${b.label==='real'}" ${useSample?'disabled':''}>Gerçek</button><button class="a" data-id="${b.id}" data-l="ai" aria-pressed="${b.label==='ai'}" ${useSample?'disabled':''}>YZ</button></div>${useSample?'':`<input type="text" data-note="${b.id}" value="${esc(b.note)}" placeholder="İpucu (cevaptan sonra gösterilir)" maxlength="200">`}</div></div>`).join('')||'<p class="muted small">Henüz görsel yok. Sağdaki adımla yayınlamadan önce en az bir gerçek ve bir YZ görseli ekleyin.</p>'}</div>
+   </div>
+   <div style="display:grid;gap:20px">
+    <div class="panel">
+     <div class="ph"><h2>Yayın</h2>${D.published?`<span class="badge r">Yayında · ${new Date(D.published).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:'<span class="badge">Henüz yayınlanmadı</span>'}</div>
+     <label class="l" for="ttl">Test başlığı</label><input type="text" id="ttl" value="${esc(D.title)}" maxlength="80">
+     <label class="l" style="margin-top:14px">Her ziyaretçiye kaç görsel sorulsun?</label>${seg('cnt',D.count,[[5,'5'],[8,'8'],[10,'10'],[12,'12'],[15,'15']])}
+     <p class="small muted" style="margin:8px 0 14px">Her ziyaretçi setten rastgele, yarısı gerçek yarısı YZ olacak şekilde seçilmiş görseller görür.${L.length&&L.length<D.count?` Şu an sette ${L.length} görsel var, test ${L.length} soru olur.`:''}</p>
+     <button class="btn ${D.published&&!D.dirty?'':'hi'} big" id="pub" style="width:100%" ${ready?'':'disabled'}>${IC(I.up)}${D.published?'Değişiklikleri yayınla':'Standa yayınla'}</button>
+     ${ready?'':'<p class="small muted" style="margin:8px 0 0">Yayınlamak için en az bir gerçek ve bir YZ görseli işaretleyin.</p>'}
+    </div>
+    ${D.id&&D.published?`<div class="live"><div>${qrSVG(testURL())}</div><div><p class="small" style="margin:0;color:#596070">Ziyaretçi bağlantısı</p><div class="url">${esc(location.host)}/test</div><p class="small" style="margin:8px 0 2px;color:#596070">Test kodu</p><div class="code">${esc(D.id)}</div></div></div>
+     <div class="row"><a class="btn go" href="${esc(kioskURL())}" target="_blank" rel="noopener">${IC(I.screen)}Kiosk ekranını aç</a><a class="btn" href="${esc(testURL())}" target="_blank" rel="noopener">${IC(I.phone)}Testi dene</a><button class="btn" id="print">${IC(I.print)}QR afişi yazdır</button></div>`:''}
+   </div>
+  </div>
+  ${D.id&&D.published?`<div class="grid2" style="margin-top:20px">
+   <div class="panel"><div class="ph"><h2>Bugün</h2><button class="btn sm" id="ref">${IC(I.refresh)}Yenile</button></div>
+    <div class="stats"><div><b>${fmt(board&&board.today)}</b><span>bugün deneyen</span></div><div><b>${board&&board.avg!=null?'%'+board.avg:'—'}</b><span>ortalama başarı</span></div><div><b>${fmt(board&&board.all)}</b><span>toplam deneme</span></div></div>
+    <h3>Günün dedektifleri</h3>${board&&board.top&&board.top.length?`<div class="board">${board.top.map((t,k)=>`<div><b>${k+1}.</b><span>${esc(t.name)}</span><b>${fmt(t.score)}</b><button class="x2" data-del="${t.id}" title="Sıralamadan kaldır" aria-label="${esc(t.name)} sıralamadan kaldır">${IC(I.x)}</button></div>`).join('')}</div><p class="small muted" style="margin:8px 0 0">Uygunsuz bir takma adı × ile sıralamadan kaldırabilirsiniz.</p>`:'<p class="small muted">Bugün henüz sıralamaya giren yok.</p>'}
+   </div>
+   <div class="panel"><h2 style="margin-bottom:14px">Hangi görseller zor?</h2>${hardHTML()}</div>
+  </div>`:''}`;
+  bind()}
+function hardHTML(){const st=board&&board.items||{},items=(deckItems||[]).map(it=>({it,s:st[it.id]})).filter(x=>x.s&&x.s[0]>0).sort((a,b)=>a.s[1]/a.s[0]-b.s[1]/b.s[0]);
+  if(!items.length)return '<p class="small muted">İlk ziyaretçiler testi çözdükçe her görselin ne kadar bilindiği burada görünür.</p>';
+  return `<div class="hard">${items.slice(0,8).map(({it,s})=>{const p=Math.round(s[1]/s[0]*100);return `<div><img src="${esc(it.url)}" alt=""><div><b class="small">${it.label==='real'?'Gerçek':'YZ'}</b> <span class="small muted">· ${s[0]} kez soruldu</span><div class="bar"><i style="width:${p}%"></i></div></div><b>%${p}</b></div>`}).join('')}</div>`}
+function bind(){
+  $('#smp').onchange=e=>{useSample=e.target.checked;D.dirty=true;render()};
+  if($('#pick'))$('#pick').onclick=()=>$('#file').click();
+  const d=$('#drop');if(d){d.ondragover=e=>{e.preventDefault();d.classList.add('on')};d.ondragleave=()=>d.classList.remove('on');d.ondrop=e=>{e.preventDefault();d.classList.remove('on');D.dirty=true;addFiles(e.dataTransfer.files)}}
+  $$('[data-l]').forEach(b=>b.onclick=()=>{const it=bank.find(x=>x.id===b.dataset.id);if(!it)return;it.label=it.label===b.dataset.l?null:b.dataset.l;saveImg(it);D.dirty=true;render()});
+  $$('[data-note]').forEach(i=>i.onchange=()=>{const it=bank.find(x=>x.id===i.dataset.note);it.note=i.value.trim();saveImg(it);D.dirty=true;$('#pub').className='btn hi big'});
+  $$('[data-rm]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rm;try{await idb('readwrite',s=>s.delete(id))}catch(e){}bank=bank.filter(x=>x.id!==id);D.dirty=true;render()});
+  $('#ttl').onchange=e=>{D.title=e.target.value.trim()||'Yapay Zekâ mı, Gerçek mi?';D.dirty=true;saveD();$('#pub').className='btn hi big'};
+  $('#cnt').onclick=e=>{const b=e.target.closest('button');if(!b)return;D.count=+b.dataset.v;D.dirty=true;saveD();render()};
+  $('#pub').onclick=publish;
+  if($('#ref'))$('#ref').onclick=async()=>{await loadBoard();render()};
+  if($('#print'))$('#print').onclick=()=>{$('#poster').innerHTML=`<img src="/logo.svg" alt=""><h1>Gerçek mi, yapay zekâ mı?</h1><p>Kendini test et! Telefonunun kamerasıyla okut.</p><div class="qr">${qrSVG(testURL(),10)}</div><div class="u">${esc(location.host)}/test</div><div class="c">Kod: ${esc(D.id)}</div>`;setTimeout(()=>window.print(),300)};
+  $$('[data-del]').forEach(b=>b.onclick=async()=>{await supa.rpc('yzg_delete_result',{p_deck:D.id,p_secret:D.secret,p_id:+b.dataset.del});await loadBoard();render()});
+}
+$('#file').onchange=e=>{D.dirty=true;addFiles(e.target.files);e.target.value=''};
+setInterval(async()=>{if(D.published&&document.visibilityState==='visible'&&!document.activeElement.matches('input')){await loadBoard();render()}},30000);
+(async()=>{await loadBank();useSample=!bank.some(b=>b.label);await loadBoard();render()})();
+}
+</script>
+</body>
+</html>
